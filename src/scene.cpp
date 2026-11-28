@@ -611,6 +611,7 @@ public:
     void fillLightmap(const LightmapTask& task) {
         const auto& [face, pages, width, height, pageX, pageY, styleCount, bumped] = task;
         size_t planes = bumped ? 4 : 1, luxels = size_t(width) * height;
+        require(!lightData.empty(), "Requested compiled lighting is missing.");
         auto source = Reader(lightData, "lightmaps").slice(size_t(face->lightOffset), styleCount * planes * luxels * 4).data();
         std::vector<std::array<glm::vec3, 4>> luxelRadiance(luxels);
         for (size_t pixel = 0; pixel < luxels; ++pixel) {
@@ -791,7 +792,6 @@ Scene Builder::build() {
         scene.diagnostics["water"] = {{"mode", "planar"}, {"surface_height", scene.waterHeight}, {"reflection_levels", 1}};
     }
     lightData = bsp.view(options.hdr ? 53 : 8);
-    require(!lightData.empty(), "Requested compiled lighting is missing.");
     auto stringsData = bsp.view(43), stringOffsets = bsp.view(44), displacements = bsp.view(26), dispVertices = bsp.view(33);
     auto primitiveData = bsp.view(37), primitiveVertexData = bsp.view(38), primitiveIndexData = bsp.view(39);
     Reader primitives(primitiveData, "primitives"), primitiveVertices(primitiveVertexData, "primitive vertices"), primitiveIndices(primitiveIndexData, "primitive indices");

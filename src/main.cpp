@@ -297,8 +297,9 @@ scm::Json build(const Options& options, const scm::fs::path& output) {
     names.insert(scm::lower(output.stem().string()));
     scm::Json times{{"parsing", parsing.seconds()}};
     std::vector<bool> variants;
-    if ((options.hdr == "auto" || options.hdr == "ldr" || options.hdr == "both") && bsp.lumps[8].length) { variants.push_back(false); }
-    if ((options.hdr == "auto" || options.hdr == "hdr" || options.hdr == "both") && bsp.lumps[53].length) { variants.push_back(true); }
+    auto lit = [&](bool hdr) { return bsp.lumps[hdr ? 53 : 8].length || (bsp.lumps[hdr ? 51 : 52].length && bsp.lumps[hdr ? 55 : 56].length); };
+    if ((options.hdr == "auto" || options.hdr == "ldr" || options.hdr == "both") && lit(false)) { variants.push_back(false); }
+    if ((options.hdr == "auto" || options.hdr == "hdr" || options.hdr == "both") && lit(true)) { variants.push_back(true); }
     scm::require(!variants.empty() && (options.hdr != "both" || variants.size() == 2), "The requested lighting variant is absent from the BSP.");
     cancellation.check(); progress(options, "starting_renderer");
     TextureStore store(names);
